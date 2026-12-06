@@ -5,7 +5,9 @@ import 'room_type.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.onLogout});
+
+  final VoidCallback? onLogout;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -98,7 +100,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room')),
+      appBar: AppBar(
+        title: const Text('Book a Room'),
+        actions: [
+          if (widget.onLogout != null)
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'Log out',
+              onPressed: widget.onLogout,
+            ),
+        ],
+      ),
       body: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
