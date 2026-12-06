@@ -17,11 +17,14 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _pass = TextEditingController();
+
   bool _busy = false;
   String? _error;
 
   FirebaseAuth get _auth => widget.auth ?? FirebaseAuth.instance;
 
+  static const _forest = Color(0xFF78834B);
+  static const _errorColor = Color(0xFF8B2525);
   @override
   void dispose() {
     _email.dispose();
@@ -31,16 +34,20 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
+
     setState(() {
       _busy = true;
       _error = null;
     });
+
     try {
       await _auth.signInWithEmailAndPassword(
         email: _email.text.trim(),
         password: _pass.text,
       );
+
       if (!mounted) return;
+
       Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
@@ -53,58 +60,170 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  InputDecoration _fieldDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFC6A76A), width: 1.5),
+      ),
+      errorStyle: const TextStyle(color: _errorColor),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _errorColor),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _errorColor, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    final keyboard = MediaQuery.of(context).viewInsets.bottom;
+    final keyboardOpen = keyboard > 0;
+
+    final bottomGap = keyboardOpen ? keyboard + 16 : 124.0;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Login')),
-      body: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(14)),
+      backgroundColor: _forest,
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Back button
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+              ),
+            ),
+
+            // Login form
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.16,
+                      ),
+
+                      // Welcome title
+                      Text(
+                        'Welcome Back',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Text(
+                        'Login to continue your booking.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: Colors.white70),
+                      ),
+
+                      const SizedBox(height: 32),
+
+                      // Email field
+                      TextFormField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        style: const TextStyle(color: Colors.black87),
+                        cursorColor: _forest,
+                        decoration: _fieldDecoration(
+                          'Email',
+                          Icons.email_outlined,
+                        ),
+                        validator: validateEmail,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Password field
+                      TextFormField(
+                        controller: _pass,
+                        obscureText: true,
+                        style: const TextStyle(color: Colors.black87),
+                        cursorColor: _forest,
+                        decoration: _fieldDecoration(
+                          'Password',
+                          Icons.lock_outline,
+                        ),
+                        validator: validatePassword,
+                      ),
+
+                      // Firebase error message
+                      if (_error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(
+                            _error!,
+                            style: const TextStyle(color: _errorColor),
+                          ),
+                        ),
+
+                      const SizedBox(height: 24),
+                    ],
                   ),
                 ),
-                validator: validateEmail,
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _pass,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(14)),
-                  ),
-                ),
-                validator: validatePassword,
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+            ),
+
+            // Login button
+            Padding(
+              padding: EdgeInsets.fromLTRB(28, 0, 28, bottomGap),
+              child: SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
+                  onPressed: _busy ? null : _login,
+                  child: _busy
+                      ? SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.onPrimary,
+                          ),
+                        )
+                      : const Text('Login'),
                 ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _busy ? null : _login,
-                child: const Text('Login'),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
