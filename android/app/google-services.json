@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "555819973248",
+    "firebase_url": "https://tma3084-lab07-30c2f-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "tma3084-lab07-30c2f",
+    "storage_bucket": "tma3084-lab07-30c2f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:555819973248:android:715742535e9dd249818465",
+        "android_client_info": {
+          "package_name": "com.example.hotel_reservation_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBH2ixHO0026TGOCA6_rRBREFDGudukoE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

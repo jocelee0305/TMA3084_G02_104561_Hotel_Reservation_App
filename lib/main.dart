@@ -1,8 +1,25 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'booking_form_page.dart';
+import 'firebase_options.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  try {
+    final snap = await FirebaseFirestore.instance
+        .collection('test')
+        .limit(1)
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 10));
+    debugPrint('>>> Firestore 连接成功，test 集合有 ${snap.docs.length} 个文档');
+  } catch (e) {
+    debugPrint('>>> Firestore 连接失败: $e');
+  }
+
   runApp(const HotelApp());
 }
 
