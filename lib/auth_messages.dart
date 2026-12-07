@@ -10,6 +10,12 @@ String authErrorMessage(String code) {
     case 'wrong-password':
     case 'invalid-credential':
       return 'Email or password is incorrect.';
+    case 'user-disabled':
+      return 'This account has been disabled. Contact support.';
+    case 'operation-not-allowed':
+      return 'Email/password sign-in is not enabled. Contact support.';
+    case 'too-many-requests':
+      return 'Too many attempts. Wait a while and try again.';
     case 'network-request-failed':
       return 'No internet connection.';
     default:

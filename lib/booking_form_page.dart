@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'room_list_page.dart';
@@ -5,9 +7,18 @@ import 'room_type.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key, this.onLogout});
+  const BookingFormPage({
+    super.key,
+    this.onLogout,
+    this.firestore,
+    this.hotelId,
+    this.hotelName,
+  });
 
   final VoidCallback? onLogout;
+  final FirebaseFirestore? firestore;
+  final String? hotelId;
+  final String? hotelName;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -48,7 +59,33 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<bool> _saveReservation() async {
+    final db = widget.firestore;
+    if (db == null) return true;
+    try {
+      await db.collection('reservations').add({
+        'userId': FirebaseAuth.instance.currentUser?.uid,
+        'hotelId': widget.hotelId,
+        'hotelName': widget.hotelName,
+        'guest': _nameController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'checkIn': Timestamp.fromDate(_checkIn!),
+        'guests': _guests.round(),
+        'room': _room.name,
+        'breakfast': _breakfast,
+        'created_at': FieldValue.serverTimestamp(),
+      });
+      return true;
+    } on FirebaseException catch (e) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not save: ${e.message}')));
+      return false;
+    }
+  }
+
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -57,6 +94,8 @@ class _BookingFormPageState extends State<BookingFormPage> {
       _policyError = policyError;
     });
     if (!formIsValid || dateError != null || policyError != null) return;
+    if (!await _saveReservation()) return;
+    if (!mounted) return;
 
     final guest = _nameController.text.trim();
     final checkInText = MaterialLocalizations.of(context)
@@ -101,7 +140,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Book a Room'),
+        title: Text(widget.hotelName ?? 'Book a Room'),
         actions: [
           if (widget.onLogout != null)
             IconButton(
@@ -138,14 +177,15 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     ),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.hotel, size: 40, color: Colors.white),
-                      SizedBox(width: 16),
+                      const Icon(Icons.hotel, size: 40, color: Colors.white),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: Text(
-                          'Welcome to Seaside Hotel\nPlan your perfect stay',
-                          style: TextStyle(
+                          'Welcome to ${widget.hotelName ?? 'Seaside Hotel'}\n'
+                          'Plan your perfect stay',
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
