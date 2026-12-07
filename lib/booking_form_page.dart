@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'booking_confirmation_page.dart';
 import 'room_list_page.dart';
-import 'room_type.dart';
 import 'validators.dart';
+
+enum RoomPreference { single, double, family }
 
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({
@@ -13,12 +15,18 @@ class BookingFormPage extends StatefulWidget {
     this.firestore,
     this.hotelId,
     this.hotelName,
+    this.roomId,
+    this.roomType,
+    this.pricePerNight,
   });
 
   final VoidCallback? onLogout;
   final FirebaseFirestore? firestore;
   final String? hotelId;
   final String? hotelName;
+  final String? roomId;
+  final String? roomType;
+  final num? pricePerNight;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -36,8 +44,18 @@ class _BookingFormPageState extends State<BookingFormPage> {
   bool _breakfast = false;
   bool _accepted = false;
   String? _dateError;
-  String? _dateError2;
+  String? _checkOutError;
   String? _policyError;
+
+  // True when the user already chose a room on the Hotel Details page.
+  bool get _fromHotel => widget.roomId != null;
+
+  int get _nights {
+    final inDate = _checkIn;
+    final outDate = _checkOut;
+    if (inDate == null || outDate == null) return 0;
+    return outDate.difference(inDate).inDays;
+  }
 
   @override
   void dispose() {
@@ -57,9 +75,28 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!mounted || picked == null) return;
     setState(() {
       _checkIn = picked;
-      _checkOut = null;
       _dateError = null;
-      _dateError2 = null;
+      final out = _checkOut;
+      if (out != null && !out.isAfter(picked)) _checkOut = null;
+    });
+  }
+
+  Future<void> _pickCheckOut() async {
+    final start = _checkIn ?? DateTime.now();
+    final first = start.add(const Duration(days: 1));
+    final current = _checkOut;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: (current != null && current.isAfter(start))
+          ? current
+          : first,
+      firstDate: first,
+      lastDate: first.add(const Duration(days: 365)),
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _checkOut = picked;
+      _checkOutError = null;
     });
   }
 
@@ -68,15 +105,21 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (db == null) return true;
     try {
       await db.collection('reservations').add({
-        'checkIn': Timestamp.fromDate(_checkIn!),
-        'checkOut': Timestamp.fromDate(_checkOut!),
         'userId': FirebaseAuth.instance.currentUser?.uid,
         'hotelId': widget.hotelId,
         'hotelName': widget.hotelName,
         'guest': _nameController.text.trim(),
         'phone': _phoneController.text.trim(),
+        'checkIn': Timestamp.fromDate(_checkIn!),
+        if (_fromHotel) ...{
+          'checkOut': Timestamp.fromDate(_checkOut!),
+          'roomId': widget.roomId,
+          'roomType': widget.roomType,
+          'pricePerNight': widget.pricePerNight,
+          'totalPrice': (widget.pricePerNight ?? 0) * _nights,
+        },
         'guests': _guests.round(),
-        'room': _room.name,
+        'room': widget.roomType ?? _room.name,
         'breakfast': _breakfast,
         'status': 'Confirmed',
         'created_at': FieldValue.serverTimestamp(),
@@ -91,82 +134,92 @@ class _BookingFormPageState extends State<BookingFormPage> {
     }
   }
 
-  Future<void> _submit() async {
-    final formIsValid = _formKey.currentState!.validate();
-
-    final dateError = validateCheckIn(_checkIn);
-    final dateError2 = validateCheckout(_checkOut);
-    final policyError = validateAgreement(_accepted);
-
-    setState(() {
-      _dateError = dateError;
-      _dateError2 = dateError2;
-      _policyError = policyError;
-    });
-
-    if (!formIsValid ||
-        dateError != null ||
-        dateError2 != null ||
-        policyError != null) {
-      return;
-    }
-
-    if (_checkIn == null || _checkOut == null) return;
-
-    if (!_checkOut!.isAfter(_checkIn!)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Check-out must be after check-in')),
-      );
-      return;
-    }
-
-    if (!await _saveReservation()) return;
-    if (!mounted) return;
-
-    final guest = _nameController.text.trim();
-
-    final checkInText = MaterialLocalizations.of(context)
-        .formatShortDate(_checkIn!);
-
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
-
-    Navigator.push(
-      context,
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, _, _) => RoomListPage(
-          preferred: _room,
-          guests: _guests.round(),
-          checkIn: checkInText,
-        ),
-        transitionsBuilder: (_, animation, _, child) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position:
-                Tween<Offset>(
-                  begin: const Offset(0, 0.1),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(parent: animation, curve: Curves.easeOut),
-                ),
-            child: child,
-          ),
+  PageRouteBuilder<void> _fadeSlide(Widget page) {
+    return PageRouteBuilder<void>(
+      transitionDuration: const Duration(milliseconds: 500),
+      pageBuilder: (_, _, _) => page,
+      transitionsBuilder: (_, animation, _, child) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.1),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+          child: child,
         ),
       ),
     );
   }
 
+  Future<void> _submit() async {
+    final formIsValid = _formKey.currentState!.validate();
+    final dateError = validateCheckIn(_checkIn);
+    final policyError = validateAgreement(_accepted);
+    final checkOutError = (_fromHotel && _checkOut == null)
+        ? 'Choose a check-out date'
+        : null;
+    setState(() {
+      _dateError = dateError;
+      _checkOutError = checkOutError;
+      _policyError = policyError;
+    });
+    if (!formIsValid ||
+        dateError != null ||
+        checkOutError != null ||
+        policyError != null) {
+      return;
+    }
+    if (!await _saveReservation()) return;
+    if (!mounted) return;
+
+    final guest = _nameController.text.trim();
+    final loc = MaterialLocalizations.of(context);
+    final checkInText = loc.formatShortDate(_checkIn!);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
+
+    if (_fromHotel) {
+      Navigator.pushReplacement(
+        context,
+        _fadeSlide(
+          BookingConfirmationPage(
+            hotelName: widget.hotelName ?? 'Hotel',
+            roomType: widget.roomType ?? '-',
+            guest: guest,
+            checkIn: checkInText,
+            checkOut: loc.formatShortDate(_checkOut!),
+            nights: _nights,
+            total: (widget.pricePerNight ?? 0) * _nights,
+          ),
+        ),
+      );
+    } else {
+      Navigator.push(
+        context,
+        _fadeSlide(
+          RoomListPage(
+            firestore: widget.firestore ?? FirebaseFirestore.instance,
+            guests: _guests.round(),
+            checkIn: checkInText,
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final checkIn = _checkIn;
+    final checkOut = _checkOut;
     final dateError = _dateError;
-    final dateError2 = _dateError2;
+    final checkOutError = _checkOutError;
     final policyError = _policyError;
+    final loc = MaterialLocalizations.of(context);
     final errorStyle = TextStyle(
       color: Theme.of(context).colorScheme.error,
       fontSize: 12,
     );
+    final price = widget.pricePerNight ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -227,6 +280,22 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 ),
               ),
               const SizedBox(height: 20),
+              if (_fromHotel) ...[
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.bed),
+                    title: Text(widget.roomType ?? '-'),
+                    subtitle: Text(
+                      _nights > 0
+                          ? '$_nights night(s) · Total RM '
+                                '${(price * _nights).toStringAsFixed(2)}'
+                          : 'Choose your dates to see the total',
+                    ),
+                    trailing: Text('RM $price / night'),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
@@ -256,8 +325,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 label: Text(
                   checkIn == null
                       ? 'Choose check-in date'
-                      : MaterialLocalizations.of(context)
-                            .formatShortDate(checkIn),
+                      : loc.formatShortDate(checkIn),
                 ),
               ),
               if (dateError != null)
@@ -265,29 +333,23 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   padding: const EdgeInsets.only(top: 6, left: 12),
                   child: Text(dateError, style: errorStyle),
                 ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.event),
-                label: Text(
-                  _checkOut == null
-                      ? 'Select check-out date'
-                      : '${_checkOut!.day}/${_checkOut!.month}/${_checkOut!.year}',
+              if (_fromHotel) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _pickCheckOut,
+                  icon: const Icon(Icons.event_available),
+                  label: Text(
+                    checkOut == null
+                        ? 'Choose check-out date'
+                        : loc.formatShortDate(checkOut),
+                  ),
                 ),
-                onPressed: () async {
-                  final start = _checkIn ?? DateTime.now();
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: start.add(const Duration(days: 1)),
-                    firstDate: start.add(const Duration(days: 1)),
-                    lastDate: start.add(const Duration(days: 365)),
-                  );
-                  if (picked != null) setState(() => _checkOut = picked);
-                },
-              ),
-              if (dateError2 != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6, left: 12),
-                  child: Text(dateError2, style: errorStyle),
-                ),
+                if (checkOutError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6, left: 12),
+                    child: Text(checkOutError, style: errorStyle),
+                  ),
+              ],
               const SizedBox(height: 16),
               Text('Guests: ${_guests.round()}'),
               Slider(
@@ -300,27 +362,29 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   setState(() => _guests = value);
                 },
               ),
-              const SizedBox(height: 8),
-              SegmentedButton<RoomPreference>(
-                segments: const [
-                  ButtonSegment(
-                    value: RoomPreference.single,
-                    label: Text('Single'),
-                  ),
-                  ButtonSegment(
-                    value: RoomPreference.double,
-                    label: Text('Double'),
-                  ),
-                  ButtonSegment(
-                    value: RoomPreference.family,
-                    label: Text('Family'),
-                  ),
-                ],
-                selected: {_room},
-                onSelectionChanged: (Set<RoomPreference> selection) {
-                  setState(() => _room = selection.first);
-                },
-              ),
+              if (!_fromHotel) ...[
+                const SizedBox(height: 8),
+                SegmentedButton<RoomPreference>(
+                  segments: const [
+                    ButtonSegment(
+                      value: RoomPreference.single,
+                      label: Text('Single'),
+                    ),
+                    ButtonSegment(
+                      value: RoomPreference.double,
+                      label: Text('Double'),
+                    ),
+                    ButtonSegment(
+                      value: RoomPreference.family,
+                      label: Text('Family'),
+                    ),
+                  ],
+                  selected: {_room},
+                  onSelectionChanged: (Set<RoomPreference> selection) {
+                    setState(() => _room = selection.first);
+                  },
+                ),
+              ],
               SwitchListTile(
                 title: const Text('Include breakfast'),
                 value: _breakfast,

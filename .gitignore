@@ -54,5 +54,6 @@ env.json
 
 # Firebase service account credentials
 firebase_import/*firebase-adminsdk*.json
+
 node_modules/
 firebase-debug.log

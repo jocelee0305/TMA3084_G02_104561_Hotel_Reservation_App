@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'booking_form_page.dart';
+import 'hotel_details_page.dart';
 
 class HotelListPage extends StatelessWidget {
   const HotelListPage({super.key, this.firestore, this.onLogout});
@@ -56,11 +56,11 @@ class HotelListPage extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => BookingFormPage(
+                    MaterialPageRoute(
+                      builder: (_) => HotelDetailsPage(
                         firestore: db,
                         hotelId: docs[index].id,
-                        hotelName: name,
+                        hotel: docs[index].data(),
                       ),
                     ),
                   ),
