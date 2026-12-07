@@ -57,7 +57,13 @@ void main() {
 
     await tester.enterText(field('Guest name'), 'Ali Hassan');
     await tester.enterText(field('Phone number'), '0123456789');
+    // Select check-in date
     await tester.tap(find.text('Choose check-in date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    // Select check-out date
+    await tester.tap(find.text('Select check-out date'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();

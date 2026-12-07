@@ -160,7 +160,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
   @override
   Widget build(BuildContext context) {
     final checkIn = _checkIn;
-    final checkOut = _checkOut;
     final dateError = _dateError;
     final dateError2 = _dateError2;
     final policyError = _policyError;
