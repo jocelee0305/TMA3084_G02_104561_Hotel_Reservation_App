@@ -27,6 +27,11 @@ String? validateCheckIn(DateTime? value) {
   return null;
 }
 
+String? validateCheckout(DateTime? value) {
+  if (value == null) return 'Choose a check-out date';
+  return null;
+}
+
 String? validateAgreement(bool accepted) {
   if (!accepted) return 'Please accept the hotel policy';
   return null;

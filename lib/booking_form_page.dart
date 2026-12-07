@@ -36,6 +36,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
   bool _breakfast = false;
   bool _accepted = false;
   String? _dateError;
+  String? _dateError2;
   String? _policyError;
 
   @override
@@ -58,6 +59,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
       _checkIn = picked;
       _checkOut = null;
       _dateError = null;
+      _dateError2 = null;
     });
   }
 
@@ -91,35 +93,44 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
   Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
+
     final dateError = validateCheckIn(_checkIn);
+    final dateError2 = validateCheckout(_checkOut);
     final policyError = validateAgreement(_accepted);
+
     setState(() {
       _dateError = dateError;
+      _dateError2 = dateError2;
       _policyError = policyError;
     });
-    if (_checkOut == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a check-out date')),
-      );
+
+    if (!formIsValid ||
+        dateError != null ||
+        dateError2 != null ||
+        policyError != null) {
       return;
     }
 
-    if (_checkOut!.isBefore(_checkIn!) ||
-        _checkOut!.isAtSameMomentAs(_checkIn!)) {
+    if (_checkIn == null || _checkOut == null) return;
+
+    if (!_checkOut!.isAfter(_checkIn!)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Check-out must be after check-in')),
       );
       return;
     }
-    if (!formIsValid || dateError != null || policyError != null) return;
+
     if (!await _saveReservation()) return;
     if (!mounted) return;
 
     final guest = _nameController.text.trim();
+
     final checkInText = MaterialLocalizations.of(context)
         .formatShortDate(_checkIn!);
+
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
+
     Navigator.push(
       context,
       PageRouteBuilder<void>(
@@ -149,7 +160,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
   @override
   Widget build(BuildContext context) {
     final checkIn = _checkIn;
+    final checkOut = _checkOut;
     final dateError = _dateError;
+    final dateError2 = _dateError2;
     final policyError = _policyError;
     final errorStyle = TextStyle(
       color: Theme.of(context).colorScheme.error,
@@ -248,6 +261,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
                             .formatShortDate(checkIn),
                 ),
               ),
+              if (dateError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, left: 12),
+                  child: Text(dateError, style: errorStyle),
+                ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.event),
                 label: Text(
@@ -266,10 +284,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   if (picked != null) setState(() => _checkOut = picked);
                 },
               ),
-              if (dateError != null)
+              if (dateError2 != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6, left: 12),
-                  child: Text(dateError, style: errorStyle),
+                  child: Text(dateError2, style: errorStyle),
                 ),
               const SizedBox(height: 16),
               Text('Guests: ${_guests.round()}'),

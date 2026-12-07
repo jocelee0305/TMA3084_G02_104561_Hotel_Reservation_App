@@ -1,0 +1,98 @@
+[
+  {
+    "id": "roxy_aiman",
+    "name": "Roxy Hotel Aiman",
+    "city": "Kota Samarahan",
+    "description": "A hotel near UNIMAS and Sarawak Heart Centre, with free Wi-Fi and parking.",
+    "latitude": 1.45467,
+    "longitude": 110.44279,
+    "price": 101.2,
+    "rooms": [
+      {
+        "id": "superior_single_window",
+        "type": "Superior Single (Window)",
+        "pricePerNight": 101.2,
+        "capacity": 1,
+        "description": "10 m² room with one single bed and a window."
+      },
+      {
+        "id": "superior_twin_window",
+        "type": "Superior Twin (Window)",
+        "pricePerNight": 128.8,
+        "capacity": 2,
+        "description": "17 m² room with two single beds and a window."
+      },
+      {
+        "id": "deluxe_queen_kitchenette",
+        "type": "Deluxe Queen (Kitchenette)",
+        "pricePerNight": 147.2,
+        "capacity": 2,
+        "description": "20 m² room with one queen bed and a simple kitchenette."
+      }
+    ]
+  },
+  {
+    "id": "my_inn_samarahan",
+    "name": "My Inn Hotel Kota Samarahan",
+    "city": "Kota Samarahan",
+    "description": "A convenient budget hotel on the Kuching–Kota Samarahan Expressway, near UNIMAS.",
+    "latitude": 1.46083,
+    "longitude": 110.42002,
+    "price": 100,
+    "rooms": [
+      {
+        "id": "standard_double_twin",
+        "type": "Standard Double or Twin",
+        "pricePerNight": 100,
+        "capacity": 2,
+        "description": "Simple room with two twin beds, air conditioning and Wi-Fi."
+      },
+      {
+        "id": "superior_double",
+        "type": "Superior Double",
+        "pricePerNight": 130,
+        "capacity": 2,
+        "description": "Comfortable double room for two guests."
+      },
+      {
+        "id": "family_room",
+        "type": "Family Room",
+        "pricePerNight": 180,
+        "capacity": 3,
+        "description": "Larger room suitable for a small family."
+      }
+    ]
+  },
+  {
+    "id": "pullman_kuching",
+    "name": "Pullman Kuching",
+    "city": "Kuching",
+    "description": "A city-centre hotel at Interhill Place, close to Kuching's waterfront and city attractions.",
+    "latitude": 1.55594,
+    "longitude": 110.351123,
+    "price": 350,
+    "rooms": [
+      {
+        "id": "classic_room",
+        "type": "Classic Room",
+        "pricePerNight": 350,
+        "capacity": 2,
+        "description": "Comfortable hotel room for up to two guests."
+      },
+      {
+        "id": "deluxe_room",
+        "type": "Deluxe Room",
+        "pricePerNight": 450,
+        "capacity": 2,
+        "description": "A more spacious room for a comfortable city stay."
+      },
+      {
+        "id": "suite",
+        "type": "Suite",
+        "pricePerNight": 700,
+        "capacity": 2,
+        "description": "Suite-style accommodation with additional living space."
+      }
+    ]
+  }
+]
