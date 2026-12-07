@@ -42,7 +42,7 @@ class WelcomePage extends StatelessWidget {
 
                   // Hotel icon
                   Image.asset(
-                    'assets/images/graelle-logo-A-transparent.png',
+                    'assets/images/logo-transparent.png',
                     height: 170,
                     fit: BoxFit.contain,
                   ),
@@ -55,7 +55,7 @@ class WelcomePage extends StatelessWidget {
                       left: 5,
                     ), // 抵消 letterSpacing 造成的右偏
                     child: Text(
-                      'GRAELLE',
+                      'VERDA',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.cormorantGaramond(
                         fontSize: 58,
@@ -73,7 +73,7 @@ class WelcomePage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 3),
                     child: Text(
-                      'H O T E L',
+                      'HOTEL & RESORTS',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.montserrat(
                         fontSize: 11,
@@ -96,7 +96,7 @@ class WelcomePage extends StatelessWidget {
 
                   // Brand tagline
                   Text(
-                    'Where Elegance Meets Tranquility.',
+                    'Where Every Stay Matters.',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cormorantGaramond(
                       fontSize: 20,

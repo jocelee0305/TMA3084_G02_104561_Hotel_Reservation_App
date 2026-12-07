@@ -40,6 +40,8 @@ dependencies:
   cloud_firestore: ^7.2.0
   google_fonts: ^9.0.0
   flex_color_scheme: ^9.0.0
+  firebase_ai: ^5.2.0
+  firebase_app_check: ^0.5.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
