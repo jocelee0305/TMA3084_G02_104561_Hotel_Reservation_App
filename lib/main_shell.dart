@@ -23,7 +23,7 @@ class _MainShellState extends State<MainShell> {
         index: _index,
         children: [
           HotelListPage(firestore: FirebaseFirestore.instance),
-          const ReservationsPage(),
+          ReservationsPage(firestore: FirebaseFirestore.instance),
           const AiAssistantPage(),
           const AccountPage(),
         ],

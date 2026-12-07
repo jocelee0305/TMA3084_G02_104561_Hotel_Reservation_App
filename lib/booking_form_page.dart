@@ -30,6 +30,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
   final _phoneController = TextEditingController();
 
   DateTime? _checkIn;
+  DateTime? _checkOut;
   double _guests = 2;
   RoomPreference _room = RoomPreference.double;
   bool _breakfast = false;
@@ -55,6 +56,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!mounted || picked == null) return;
     setState(() {
       _checkIn = picked;
+      _checkOut = null;
       _dateError = null;
     });
   }
@@ -64,15 +66,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (db == null) return true;
     try {
       await db.collection('reservations').add({
+        'checkIn': Timestamp.fromDate(_checkIn!),
+        'checkOut': Timestamp.fromDate(_checkOut!),
         'userId': FirebaseAuth.instance.currentUser?.uid,
         'hotelId': widget.hotelId,
         'hotelName': widget.hotelName,
         'guest': _nameController.text.trim(),
         'phone': _phoneController.text.trim(),
-        'checkIn': Timestamp.fromDate(_checkIn!),
         'guests': _guests.round(),
         'room': _room.name,
         'breakfast': _breakfast,
+        'status': 'Confirmed',
         'created_at': FieldValue.serverTimestamp(),
       });
       return true;
@@ -93,6 +97,20 @@ class _BookingFormPageState extends State<BookingFormPage> {
       _dateError = dateError;
       _policyError = policyError;
     });
+    if (_checkOut == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a check-out date')),
+      );
+      return;
+    }
+
+    if (_checkOut!.isBefore(_checkIn!) ||
+        _checkOut!.isAtSameMomentAs(_checkIn!)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Check-out must be after check-in')),
+      );
+      return;
+    }
     if (!formIsValid || dateError != null || policyError != null) return;
     if (!await _saveReservation()) return;
     if (!mounted) return;
@@ -229,6 +247,24 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       : MaterialLocalizations.of(context)
                             .formatShortDate(checkIn),
                 ),
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.event),
+                label: Text(
+                  _checkOut == null
+                      ? 'Select check-out date'
+                      : '${_checkOut!.day}/${_checkOut!.month}/${_checkOut!.year}',
+                ),
+                onPressed: () async {
+                  final start = _checkIn ?? DateTime.now();
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: start.add(const Duration(days: 1)),
+                    firstDate: start.add(const Duration(days: 1)),
+                    lastDate: start.add(const Duration(days: 365)),
+                  );
+                  if (picked != null) setState(() => _checkOut = picked);
+                },
               ),
               if (dateError != null)
                 Padding(
