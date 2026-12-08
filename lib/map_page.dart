@@ -48,7 +48,8 @@ class _MapPageState extends State<MapPage> {
         _message = nearest == null
             ? 'No hotels with a location yet.'
             : 'Nearest hotel: ${nearest.hotel.name} '
-                  '(${(nearest.meters / 1000).toStringAsFixed(1)} km away)';
+                  '(${(nearest.meters / 1000).toStringAsFixed(1)} km away)\n'
+                  'You: ${p.latitude.toStringAsFixed(4)}, ${p.longitude.toStringAsFixed(4)}';
       });
       _map.move(LatLng(p.latitude, p.longitude), 15);
     } on LocationException catch (e) {

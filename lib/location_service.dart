@@ -34,7 +34,9 @@ Future<Position> getCurrentPosition() async {
       'Location permission is blocked. Enable it in Settings > Apps > Permissions.',
     );
   }
-  return Geolocator.getCurrentPosition();
+  return Geolocator.getCurrentPosition(
+    locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+  );
 }
 
 ({HotelPoint hotel, double meters})? nearestHotel(
