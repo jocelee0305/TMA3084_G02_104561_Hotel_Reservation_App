@@ -18,6 +18,7 @@ class BookingFormPage extends StatefulWidget {
     this.roomId,
     this.roomType,
     this.pricePerNight,
+    this.auth,
   });
 
   final VoidCallback? onLogout;
@@ -27,6 +28,7 @@ class BookingFormPage extends StatefulWidget {
   final String? roomId;
   final String? roomType;
   final num? pricePerNight;
+  final FirebaseAuth? auth;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -105,7 +107,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (db == null) return true;
     try {
       await db.collection('reservations').add({
-        'userId': FirebaseAuth.instance.currentUser?.uid,
+        'userId': (widget.auth ?? FirebaseAuth.instance).currentUser?.uid,
         'hotelId': widget.hotelId,
         'hotelName': widget.hotelName,
         'guest': _nameController.text.trim(),
