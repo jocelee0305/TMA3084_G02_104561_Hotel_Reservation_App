@@ -1,6 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 
+import 'dart:async';
+
+import 'ai_exceptions.dart';
+
 abstract class AiService {
   Future<String> ask(String message);
 }
@@ -62,27 +66,33 @@ class FirebaseAiService implements AiService {
 
   @override
   Future<String> ask(String message) async {
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        final chat = await _ensureChat();
-        final response = await chat
-            .sendMessage(Content.text(message))
-            .timeout(const Duration(seconds: 20));
-        final text = response.text?.trim() ?? '';
-        if (text.isEmpty) return 'Sorry, I could not answer that.';
-        return text;
-      } catch (e) {
-        if (attempt == 1) {
-          return 'The AI service is busy right now. Please try again in a moment.';
-        }
-        await Future.delayed(const Duration(seconds: 2));
-      }
+    try {
+      final chat = await _ensureChat();
+      final response = await chat
+          .sendMessage(Content.text(message))
+          .timeout(const Duration(seconds: 20));
+      final text = response.text?.trim() ?? '';
+      if (text.isEmpty) throw AiException('No answer.');
+      return text;
+    } on TimeoutException {
+      throw AiException('Timed out.');
+    } on QuotaExceeded {
+      throw RateLimitException();
+    } on FirebaseAIException catch (e) {
+      throw AiException(e.message);
     }
-    return 'The AI service is busy right now. Please try again in a moment.';
   }
 }
 
 class FakeAiService implements AiService {
+  FakeAiService({this.reply, this.error});
+
+  final String? reply;
+  final Object? error;
+
   @override
-  Future<String> ask(String message) async => 'Fake answer: $message';
+  Future<String> ask(String message) async {
+    if (error != null) throw error!;
+    return reply ?? 'Fake answer: $message';
+  }
 }

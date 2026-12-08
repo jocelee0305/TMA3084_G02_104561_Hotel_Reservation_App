@@ -1,7 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'ai_exceptions.dart';
 import 'ai_service.dart';
+import 'with_backoff.dart';
+
+enum AiStatus { empty, loading, success, error }
 
 class AiAssistantPage extends StatefulWidget {
   const AiAssistantPage({super.key, this.service});
@@ -15,30 +19,46 @@ class AiAssistantPage extends StatefulWidget {
 class _AiAssistantPageState extends State<AiAssistantPage> {
   final _controller = TextEditingController();
   final List<({String text, bool isUser})> _messages = [];
-  bool _sending = false;
+  AiStatus _status = AiStatus.empty;
+  String _error = '';
+  String _lastPrompt = '';
 
   late final AiService _service =
       widget.service ??
       FirebaseAiService(firestore: FirebaseFirestore.instance);
 
-  Future<void> _send() async {
-    final text = _controller.text.trim();
-    if (text.isEmpty || _sending) return;
+  Future<void> _ask([String? retryText]) async {
+    final isRetry = retryText != null;
+    final text = (retryText ?? _controller.text).trim();
+    if (text.isEmpty || _status == AiStatus.loading) return;
+    _lastPrompt = text;
     setState(() {
-      _messages.add((text: text, isUser: true));
-      _sending = true;
-      _controller.clear();
+      if (!isRetry) {
+        _messages.add((text: text, isUser: true));
+        _controller.clear();
+      }
+      _status = AiStatus.loading;
     });
     try {
-      final reply = await _service.ask(text);
+      final answer = await withBackoff(() => _service.ask(text));
       if (!mounted) return;
-      setState(() => _messages.add((text: reply, isUser: false)));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _messages.add((text: 'Error: $e', isUser: false)));
-    } finally {
-      if (mounted) setState(() => _sending = false);
+      setState(() {
+        _messages.add((text: answer, isUser: false));
+        _status = AiStatus.success;
+      });
+    } on AiException catch (e) {
+      _fail(e.message);
+    } catch (_) {
+      _fail('Something went wrong.');
     }
+  }
+
+  void _fail(String message) {
+    if (!mounted) return;
+    setState(() {
+      _error = message;
+      _status = AiStatus.error;
+    });
   }
 
   @override
@@ -47,46 +67,72 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     super.dispose();
   }
 
+  Widget _errorView(ColorScheme scheme) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          Text(
+            _error,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: scheme.error),
+          ),
+          TextButton(
+            onPressed: () => _ask(_lastPrompt),
+            child: const Text('Try again'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    if (_messages.isEmpty && _status != AiStatus.loading) {
+      return Center(
+        child: _status == AiStatus.error
+            ? _errorView(scheme)
+            : const Text('Ask me about hotels, rooms or travel tips'),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        for (final m in _messages)
+          Align(
+            alignment: m.isUser ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.all(12),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.75,
+              ),
+              decoration: BoxDecoration(
+                color: m.isUser
+                    ? scheme.primaryContainer
+                    : scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(m.text),
+            ),
+          ),
+        if (_status == AiStatus.loading)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        if (_status == AiStatus.error) _errorView(scheme),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('AI Assistant')),
       body: Column(
         children: [
-          Expanded(
-            child: _messages.isEmpty
-                ? const Center(
-                    child: Text('Ask me about hotels, rooms or travel tips'),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: _messages.length,
-                    itemBuilder: (context, i) {
-                      final m = _messages[i];
-                      return Align(
-                        alignment: m.isUser
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.all(12),
-                          constraints: BoxConstraints(
-                            maxWidth: MediaQuery.of(context).size.width * 0.75,
-                          ),
-                          decoration: BoxDecoration(
-                            color: m.isUser
-                                ? scheme.primaryContainer
-                                : scheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(m.text),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-          if (_sending) const LinearProgressIndicator(),
+          Expanded(child: _body(context)),
           Padding(
             padding: const EdgeInsets.all(8),
             child: Row(
@@ -94,14 +140,17 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    onSubmitted: (_) => _send(),
+                    onSubmitted: (_) => _ask(),
                     decoration: const InputDecoration(
                       hintText: 'Type your question',
                       border: OutlineInputBorder(),
                     ),
                   ),
                 ),
-                IconButton(icon: const Icon(Icons.send), onPressed: _send),
+                IconButton(
+                  icon: const Icon(Icons.send),
+                  onPressed: _status == AiStatus.loading ? null : () => _ask(),
+                ),
               ],
             ),
           ),
