@@ -1,30 +1,71 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 
 abstract class AiService {
   Future<String> ask(String message);
 }
 
+/// Reads hotels and their rooms from Firestore and turns them into plain text
+/// that is given to the model as its only source of hotel information.
+Future<String> buildHotelContext(FirebaseFirestore db) async {
+  final hotels = await db.collection('hotels').get();
+  final buf = StringBuffer();
+  for (final h in hotels.docs) {
+    final d = h.data();
+    buf.writeln(
+      'Hotel: ${d['name']} | City: ${d['city']} | ${d['description']}',
+    );
+    final rooms = await h.reference.collection('rooms').get();
+    for (final r in rooms.docs) {
+      final x = r.data();
+      buf.writeln(
+        '  Room: ${x['type']} | RM ${x['pricePerNight']} per night | '
+        'up to ${x['capacity']} guests | ${x['description']}',
+      );
+    }
+  }
+  return buf.toString();
+}
+
 class FirebaseAiService implements AiService {
-  FirebaseAiService() {
+  FirebaseAiService({this.firestore});
+
+  final FirebaseFirestore? firestore;
+  ChatSession? _chat;
+
+  Future<ChatSession> _ensureChat() async {
+    final existing = _chat;
+    if (existing != null) return existing;
+
+    final data = firestore == null ? '' : await buildHotelContext(firestore!);
     final model = FirebaseAI.googleAI().generativeModel(
       model: 'gemini-3.5-flash-lite',
       systemInstruction: Content.system(
         'You are a friendly assistant for the Verda app in Malaysia. '
-        'Help with hotel questions, room types and travel tips. '
-        'Always write prices in Malaysian Ringgit using the format "RM 120", '
-        'Keep answers under 80 words.',
+        'Help users with hotel questions, room types and travel tips. '
+        'Only recommend hotels, room types, prices, availability and other '
+        'hotel details that appear in the HOTEL DATA below, which comes from '
+        'the app database. '
+        'Never invent, assume or provide hotel information that is not in '
+        'the HOTEL DATA. '
+        'If the requested information is not in the HOTEL DATA, politely tell '
+        'the user that the information is currently unavailable. '
+        'For general travel tips, you may give helpful suggestions without '
+        'claiming they come from the database. '
+        'Always write prices in Malaysian Ringgit, for example "RM 120". '
+        'Keep answers under 80 words.\n\n'
+        'HOTEL DATA:\n$data',
       ),
     );
-    _chat = model.startChat();
+    return _chat = model.startChat();
   }
-
-  late final ChatSession _chat;
 
   @override
   Future<String> ask(String message) async {
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        final response = await _chat
+        final chat = await _ensureChat();
+        final response = await chat
             .sendMessage(Content.text(message))
             .timeout(const Duration(seconds: 20));
         final text = response.text?.trim() ?? '';

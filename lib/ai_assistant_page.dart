@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'ai_service.dart';
 
@@ -16,7 +17,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
   final List<({String text, bool isUser})> _messages = [];
   bool _sending = false;
 
-  late final AiService _service = widget.service ?? FirebaseAiService();
+  late final AiService _service =
+      widget.service ??
+      FirebaseAiService(firestore: FirebaseFirestore.instance);
 
   Future<void> _send() async {
     final text = _controller.text.trim();
