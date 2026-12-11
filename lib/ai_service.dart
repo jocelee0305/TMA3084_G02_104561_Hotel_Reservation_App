@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:flutter/foundation.dart';
 
 import 'dart:async';
 
@@ -9,15 +11,14 @@ abstract class AiService {
   Future<String> ask(String message);
 }
 
-/// Reads hotels and their rooms from Firestore and turns them into plain text
-/// that is given to the model as its only source of hotel information.
 Future<String> buildHotelContext(FirebaseFirestore db) async {
   final hotels = await db.collection('hotels').get();
   final buf = StringBuffer();
   for (final h in hotels.docs) {
     final d = h.data();
     buf.writeln(
-      'Hotel: ${d['name']} | City: ${d['city']} | ${d['description']}',
+      'Hotel: ${d['name']} | City: ${d['city']} | '
+      'From RM ${d['price'] ?? 'not listed'} per night | ${d['description']}',
     );
     final rooms = await h.reference.collection('rooms').get();
     for (final r in rooms.docs) {
@@ -67,10 +68,11 @@ class FirebaseAiService implements AiService {
   @override
   Future<String> ask(String message) async {
     try {
-      final chat = await _ensureChat();
-      final response = await chat
-          .sendMessage(Content.text(message))
-          .timeout(const Duration(seconds: 20));
+      // Include the Firestore context fetch and model initialization in the
+      // deadline too. Previously only sendMessage had a timeout, so setup
+      // failures could leave the chat spinning indefinitely.
+      final response = await _send(message)
+          .timeout(const Duration(seconds: 30));
       final text = response.text?.trim() ?? '';
       if (text.isEmpty) throw AiException('No answer.');
       return text;
@@ -79,8 +81,48 @@ class FirebaseAiService implements AiService {
     } on QuotaExceeded {
       throw RateLimitException();
     } on FirebaseAIException catch (e) {
-      throw AiException(e.message);
+      throw AiException(_friendlyFirebaseAiError(e));
+    } on FirebaseException catch (e, st) {
+      debugPrint('Firestore read failed: ${e.code} ${e.message}\n$st');
+      throw AiException(_friendlyFirebaseError(e));
     }
+  }
+
+  Future<GenerateContentResponse> _send(String message) async {
+    final chat = await _ensureChat();
+    return chat.sendMessage(Content.text(message));
+  }
+
+  String _friendlyFirebaseAiError(FirebaseAIException error) {
+    final detail = error.message.toLowerCase();
+    if (detail.contains('quota') || detail.contains('429')) {
+      return 'The AI assistant is busy. Please wait a moment and try again.';
+    }
+    if (detail.contains('api key') ||
+        detail.contains('permission') ||
+        detail.contains('403') ||
+        detail.contains('401')) {
+      return 'The AI assistant is not configured for this app yet. Please try again later.';
+    }
+    if (detail.contains('enable firebase ai logic')) {
+      return 'Firebase AI is not enabled for this app yet. Enable Firebase AI Logic in the Firebase console, then try again.';
+    }
+    if (detail.contains('not found') || detail.contains('404')) {
+      return 'The AI assistant is temporarily unavailable. Please try again later.';
+    }
+    return 'Could not get a response from the AI assistant. Check your connection and try again.';
+  }
+
+  String _friendlyFirebaseError(FirebaseException error) {
+    final code = error.code.toLowerCase();
+    if (code == 'permission-denied' || code == 'unauthorized') {
+      return 'Hotel listings are blocked by Firestore read permissions. Please check the Firestore rules for the hotels collection.';
+    }
+    if (code == 'unavailable' || code == 'network-request-failed') {
+      return 'The connection is unavailable. Check your internet and try again.';
+    }
+    return 'Firestore ${error.code}: '
+        '${error.message ?? 'No error detail returned by Firebase.'}';
   }
 }
 
