@@ -2,7 +2,7 @@ const { initializeApp, cert, deleteApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 
 const hotels = require("./hotels.json");
-const serviceAccount = require("./tma3084-lab07-firebase-adminsdk.json");
+const serviceAccount = require("C:/Users/User/Documents/SELAB/Lab 6 Motion-Rich Material - Part 2/secrets/tma3084-lab07-firebase-adminsdk.json");
 
 const app = initializeApp({
   credential: cert(serviceAccount),
