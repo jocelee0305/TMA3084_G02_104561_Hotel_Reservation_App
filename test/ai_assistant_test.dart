@@ -39,11 +39,14 @@ void main() {
     expect(find.text('Timed out.'), findsOneWidget);
   });
 
-  testWidgets('unknown error: shows a generic message, no crash', (
+  testWidgets('unknown error: shows a helpful message, no crash', (
     tester,
   ) async {
     await ask(tester, FakeAiService(error: StateError('boom')));
-    expect(find.text('Something went wrong.'), findsOneWidget);
+    expect(
+      find.text('Could not get a reply. Check your connection and try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('error state shows a Try again button', (tester) async {
