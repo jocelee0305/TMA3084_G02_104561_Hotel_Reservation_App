@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/auth_messages.dart';
+import 'package:hotel_reservation_app/features/auth/auth_messages.dart';
 
 void main() {
   group('authErrorMessage', () {

@@ -4,12 +4,12 @@ import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'firebase_options.dart';
+import 'package:hotel_reservation_app/core/firebase/firebase_options.dart';
 
-import 'login_page.dart';
-import 'main_shell.dart';
-import 'register_page.dart';
-import 'welcome_page.dart';
+import 'package:hotel_reservation_app/features/auth/login_page.dart';
+import 'package:hotel_reservation_app/app/main_shell.dart';
+import 'package:hotel_reservation_app/features/auth/register_page.dart';
+import 'package:hotel_reservation_app/features/auth/welcome_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

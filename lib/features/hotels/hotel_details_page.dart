@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:free_map/free_map.dart';
 
-import 'map_page.dart';
+import 'package:hotel_reservation_app/features/hotels/map_page.dart';
 
-import 'room_list_page.dart';
+import 'package:hotel_reservation_app/features/hotels/room_list_page.dart';
 
 class HotelDetailsPage extends StatelessWidget {
   const HotelDetailsPage({

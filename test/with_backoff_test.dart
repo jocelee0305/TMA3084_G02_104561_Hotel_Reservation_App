@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/ai_exceptions.dart';
-import 'package:hotel_reservation_app/with_backoff.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_exceptions.dart';
+import 'package:hotel_reservation_app/features/ai_chat/with_backoff.dart';
 
 void main() {
   test('retries after a rate limit and then succeeds', () async {

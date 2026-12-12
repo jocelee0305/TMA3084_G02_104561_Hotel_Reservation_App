@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'booking_confirmation_page.dart';
-import 'room_list_page.dart';
-import 'validators.dart';
+import 'package:hotel_reservation_app/features/booking/booking_confirmation_page.dart';
+import 'package:hotel_reservation_app/features/hotels/room_list_page.dart';
+import 'package:hotel_reservation_app/core/validation/validators.dart';
 
 enum RoomPreference { single, double, family }
 

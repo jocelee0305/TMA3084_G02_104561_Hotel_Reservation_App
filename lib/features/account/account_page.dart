@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key, this.auth});
 

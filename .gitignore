@@ -51,6 +51,13 @@ app.*.map.json
 # Environment files
 env.json
 .env
+e2e.env.json
 
+# Firebase related
 node_modules/
 firebase-debug.log
+
+# Android related
+key.properties
+*.jks
+*.keystore

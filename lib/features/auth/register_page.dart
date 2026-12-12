@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'auth_messages.dart';
-import 'validators.dart';
+import 'package:hotel_reservation_app/features/auth/auth_messages.dart';
+import 'package:hotel_reservation_app/core/validation/validators.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key, this.auth});

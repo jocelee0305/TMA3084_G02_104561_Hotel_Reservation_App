@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'booking_form_page.dart';
+import 'package:hotel_reservation_app/features/booking/booking_form_page.dart';
 
 class RoomListPage extends StatefulWidget {
   const RoomListPage({
@@ -55,13 +55,14 @@ class _RoomListPageState extends State<RoomListPage> {
               )
             else
               StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: (widget.hotelId == null
-                        ? widget.firestore!.collectionGroup('rooms')
-                        : widget.firestore!
-                            .collection('hotels')
-                            .doc(widget.hotelId)
-                            .collection('rooms'))
-                    .snapshots(),
+                stream:
+                    (widget.hotelId == null
+                            ? widget.firestore!.collectionGroup('rooms')
+                            : widget.firestore!
+                                  .collection('hotels')
+                                  .doc(widget.hotelId)
+                                  .collection('rooms'))
+                        .snapshots(),
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return Padding(

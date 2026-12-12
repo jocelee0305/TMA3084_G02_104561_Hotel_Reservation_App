@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'ai_exceptions.dart';
-import 'ai_service.dart';
-import 'with_backoff.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_exceptions.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_service.dart';
+import 'package:hotel_reservation_app/features/ai_chat/with_backoff.dart';
 
 enum AiStatus { empty, loading, success, error }
 
@@ -37,6 +37,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         _messages.add((text: text, isUser: true));
         _controller.clear();
       }
+      _error = '';
       _status = AiStatus.loading;
     });
     try {
@@ -48,8 +49,11 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       });
     } on AiException catch (e) {
       _fail(e.message);
-    } catch (_) {
-      _fail('Something went wrong.');
+    } catch (error, stackTrace) {
+      // Keep details in the development console while showing a useful,
+      // non-technical message in the chat.
+      debugPrint('AI chat request failed: $error\n$stackTrace');
+      _fail('Could not get a reply. Check your connection and try again.');
     }
   }
 
@@ -88,11 +92,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
 
   Widget _body(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (_messages.isEmpty && _status != AiStatus.loading) {
-      return Center(
-        child: _status == AiStatus.error
-            ? _errorView(scheme)
-            : const Text('Ask me about hotels, rooms or travel tips'),
+    if (_messages.isEmpty) {
+      return const Center(
+        child: Text('Ask me about hotels, rooms or travel tips'),
       );
     }
     return ListView(

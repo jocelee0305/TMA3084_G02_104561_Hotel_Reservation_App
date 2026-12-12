@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'account_page.dart';
-import 'ai_assistant_page.dart';
-import 'hotel_list_page.dart';
-import 'reservations_page.dart';
+import 'package:hotel_reservation_app/features/account/account_page.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_assistant_page.dart';
+import 'package:hotel_reservation_app/features/hotels/hotel_list_page.dart';
+import 'package:hotel_reservation_app/features/reservations/reservations_page.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
