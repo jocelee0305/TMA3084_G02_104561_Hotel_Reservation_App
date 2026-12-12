@@ -33,7 +33,20 @@ class HotelListPage extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          final docs = snapshot.data!.docs;
+          final docs = snapshot.data!.docs.toList()
+            ..sort((a, b) {
+              final aPrice = a.data()['price'];
+              final bPrice = b.data()['price'];
+              final aValid = aPrice is num;
+              final bValid = bPrice is num;
+
+              if (aValid && bValid) {
+                return aPrice.compareTo(bPrice);
+              }
+              if (aValid) return -1;
+              if (bValid) return 1;
+              return 0;
+            });
           if (docs.isEmpty) {
             return const Center(child: Text('No hotels yet'));
           }
