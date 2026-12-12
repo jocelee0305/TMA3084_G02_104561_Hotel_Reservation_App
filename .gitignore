@@ -51,6 +51,7 @@ app.*.map.json
 # Environment files
 env.json
 .env
+e2e.env.json
 
 node_modules/
 firebase-debug.log
