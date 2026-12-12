@@ -1,6 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/room_list_page.dart';
+import 'package:hotel_reservation_app/features/hotels/room_list_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/ai_assistant_page.dart';
-import 'package:hotel_reservation_app/ai_exceptions.dart';
-import 'package:hotel_reservation_app/ai_service.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_assistant_page.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_exceptions.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Fails on the first call, then answers normally.

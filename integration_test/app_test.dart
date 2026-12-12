@@ -9,7 +9,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/firebase_options.dart';
+import 'package:hotel_reservation_app/core/firebase/firebase_options.dart';
 import 'package:hotel_reservation_app/main.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';

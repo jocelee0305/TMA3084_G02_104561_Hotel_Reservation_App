@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/room_list_page.dart';
+import 'package:hotel_reservation_app/features/hotels/room_list_page.dart';
 
 Future<void> pumpRooms(WidgetTester tester) async {
   tester.view.physicalSize = const Size(800, 2400);

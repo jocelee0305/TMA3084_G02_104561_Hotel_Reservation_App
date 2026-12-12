@@ -1,7 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/ai_exceptions.dart';
-import 'package:hotel_reservation_app/ai_service.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_exceptions.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_service.dart';
 
 void main() {
   group('exceptions', () {

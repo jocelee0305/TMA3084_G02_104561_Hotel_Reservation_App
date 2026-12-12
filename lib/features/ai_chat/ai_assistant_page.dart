@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'ai_exceptions.dart';
-import 'ai_service.dart';
-import 'with_backoff.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_exceptions.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_service.dart';
+import 'package:hotel_reservation_app/features/ai_chat/with_backoff.dart';
 
 enum AiStatus { empty, loading, success, error }
 

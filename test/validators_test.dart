@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hotel_reservation_app/validators.dart';
+import 'package:hotel_reservation_app/core/validation/validators.dart';
 
 void main() {
   group('validateName', () {

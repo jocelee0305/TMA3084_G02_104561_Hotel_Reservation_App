@@ -3,7 +3,7 @@ import 'package:free_map/free_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'location_service.dart';
+import 'package:hotel_reservation_app/features/hotels/location_service.dart';
 
 const mapTilerKey = String.fromEnvironment('MAPTILER_KEY');
 const fcsit = LatLng(1.46829, 110.42905); // FCSIT, UNIMAS (slide 41)

@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'hotel_details_page.dart';
+import 'package:hotel_reservation_app/features/hotels/hotel_details_page.dart';
 
 class HotelListPage extends StatelessWidget {
   const HotelListPage({super.key, this.firestore, this.onLogout});

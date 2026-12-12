@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:async';
 
-import 'ai_exceptions.dart';
+import 'package:hotel_reservation_app/features/ai_chat/ai_exceptions.dart';
 
 abstract class AiService {
   Future<String> ask(String message);

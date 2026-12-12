@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'booking_form_page.dart';
+import 'package:hotel_reservation_app/features/booking/booking_form_page.dart';
 
 class RoomListPage extends StatefulWidget {
   const RoomListPage({
