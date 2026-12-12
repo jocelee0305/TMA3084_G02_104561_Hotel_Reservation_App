@@ -81,8 +81,10 @@ class FirebaseAiService implements AiService {
       throw RateLimitException();
     } on FirebaseAIException catch (e) {
       throw AiException(_friendlyFirebaseAiError(e));
-    } on FirebaseException catch (e, st) {
-      debugPrint('Firestore read failed: ${e.code} ${e.message}\n$st');
+    } on FirebaseException catch (e) {
+      if (kDebugMode) {
+        debugPrint('Firestore read failed (${e.code}).');
+      }
       throw AiException(_friendlyFirebaseError(e));
     }
   }

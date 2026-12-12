@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,10 +50,10 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       });
     } on AiException catch (e) {
       _fail(e.message);
-    } catch (error, stackTrace) {
-      // Keep details in the development console while showing a useful,
-      // non-technical message in the chat.
-      debugPrint('AI chat request failed: $error\n$stackTrace');
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('AI chat request failed (${error.runtimeType}).');
+      }
       _fail('Could not get a reply. Check your connection and try again.');
     }
   }
