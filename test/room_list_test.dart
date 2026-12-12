@@ -7,17 +7,14 @@ Future<void> pumpRooms(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    const MaterialApp(
-      home: RoomListPage(
-        guests: 4,
-        checkIn: '20/11/2026',
-      ),
-    ),
+    const MaterialApp(home: RoomListPage(guests: 4, checkIn: '20/11/2026')),
   );
 }
 
 void main() {
-  testWidgets('shows the booking details and Firestore fallback', (tester) async {
+  testWidgets('shows the booking details and Firestore fallback', (
+    tester,
+  ) async {
     await pumpRooms(tester);
 
     expect(find.text('Check-in 20/11/2026\n4 guests'), findsOneWidget);

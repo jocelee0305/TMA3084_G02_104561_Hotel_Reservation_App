@@ -1,3 +1,9 @@
+// COMMAND (PowerShell, project root):
+// flutter test integration_test/app_test.dart -d emulator-5554 `
+//   --dart-define-from-file=env.json `
+//   --dart-define-from-file=e2e.env.json
+// env.json supplies MAPTILER_KEY; e2e.env.json supplies E2E_EMAIL and E2E_PASSWORD.
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';

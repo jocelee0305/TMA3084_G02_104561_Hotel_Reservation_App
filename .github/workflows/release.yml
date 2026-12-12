@@ -22,7 +22,15 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: flutter pub get
-      - run: echo '{"MAPTILER_KEY":"${{ secrets.MAPTILER_KEY }}"}' > env.json
+      - name: Prepare MapTiler build config
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+        run: |
+          if [ -z "$MAPTILER_KEY" ]; then
+            echo "::error::Set the MAPTILER_KEY repository secret before creating a release."
+            exit 1
+          fi
+          printf '{"MAPTILER_KEY":"%s"}\n' "$MAPTILER_KEY" > env.json
       - run: flutter build apk --release --dart-define-from-file=env.json
       - run: flutter build appbundle --release --dart-define-from-file=env.json
       - uses: softprops/action-gh-release@v2

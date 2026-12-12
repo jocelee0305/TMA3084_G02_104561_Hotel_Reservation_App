@@ -55,13 +55,14 @@ class _RoomListPageState extends State<RoomListPage> {
               )
             else
               StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: (widget.hotelId == null
-                        ? widget.firestore!.collectionGroup('rooms')
-                        : widget.firestore!
-                            .collection('hotels')
-                            .doc(widget.hotelId)
-                            .collection('rooms'))
-                    .snapshots(),
+                stream:
+                    (widget.hotelId == null
+                            ? widget.firestore!.collectionGroup('rooms')
+                            : widget.firestore!
+                                  .collection('hotels')
+                                  .doc(widget.hotelId)
+                                  .collection('rooms'))
+                        .snapshots(),
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return Padding(
